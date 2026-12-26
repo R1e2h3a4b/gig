@@ -7,10 +7,12 @@ import { business } from '../config/business';
 import { EmptyState, ErrorState } from '../components/DataStates';
 import type { PreparedOrder } from '../types/menu';
 import type { CustomerOrderStatus } from '../api/types';
+import { customerStatusCopy } from '../features/order/customerStatus';
 
 const statusLabels = {
   pending: 'New — awaiting staff',
   confirmed: 'Confirmed by staff',
+  payment_received: 'Payment received',
   preparing: 'Being prepared',
   ready: 'Ready for collection/delivery',
   completed: 'Completed',
@@ -69,6 +71,7 @@ export function OrderHandoffPage() {
     ].join('\n');
   }, [order]);
   const whatsappUrl = order ? `https://wa.me/${business.whatsappNumber}?text=${encodeURIComponent(message)}` : '#';
+  const liveStatusCopy = order && customerStatus ? customerStatusCopy(customerStatus.status, customerStatus.orderNumber, order.total, order.customer.orderType, order.customer.paymentMethod) : null;
 
   if (loading) return <div className="page-stack"><Skeleton><SkeletonItem size={32} /><SkeletonItem className="handoff-skeleton" /><SkeletonItem size={24} /></Skeleton></div>;
   if (error) return <div className="page-stack"><ErrorState message={error} retry={() => void loadOrder()} /></div>;
@@ -79,14 +82,14 @@ export function OrderHandoffPage() {
 
     <Card className="slip-card">
       <div className="section-heading"><div className="section-title"><ChatRegular /><Title3>Order slip</Title3></div><Badge appearance="tint">{order.customer.orderType}</Badge></div>
-      <div className="order-identity-grid"><div><span className="overline">Client-generated demo code</span><strong className="demo-code">{order.code}</strong></div><div><span className="overline">Customer</span><strong>{order.customer.name}</strong><span>{order.customer.phone}</span></div></div>
+      <div className="order-identity-grid"><div><span className="overline">Order number</span><strong className="demo-code">{order.code}</strong></div><div><span className="overline">Customer</span><strong>{order.customer.name}</strong><span>{order.customer.phone}</span></div></div>
       <div className="table-scroll"><Table aria-label="Prepared order items"><TableHeader><TableRow><TableHeaderCell>Item</TableHeaderCell><TableHeaderCell>Qty</TableHeaderCell><TableHeaderCell>Amount</TableHeaderCell></TableRow></TableHeader><TableBody>{order.lines.map(({ item, quantity, lineTotal }) => <TableRow key={item.id}><TableCell>{item.name}</TableCell><TableCell>{quantity}</TableCell><TableCell>K{lineTotal}</TableCell></TableRow>)}</TableBody></Table></div>
       <div className="slip-totals"><div><span>Items total</span><strong>K{order.subtotal}</strong></div><div><span>Delivery fee</span><strong>K{order.deliveryFee}</strong></div><Divider /><div className="grand-total"><span>Total</span><strong>K{order.total}</strong></div></div>
       <div className="order-identity-grid payment-status"><div><span className="overline">Payment method</span><strong>{order.customer.paymentMethod === 'momo' ? 'MoMo · pay the business' : 'Cash at venue'}</strong></div><div><span className="overline">Payment status</span><Badge color={customerStatus?.paymentVerified ? 'success' : 'warning'} icon={customerStatus?.paymentVerified ? <CheckmarkCircleRegular /> : <WarningRegular />}>{customerStatus?.paymentVerified ? 'Verified by staff' : 'Awaiting staff verification'}</Badge></div></div>
-      {order.id && <div className="customer-order-status"><span className="overline">Live order status</span><Badge appearance="filled" color={customerStatus?.status === 'cancelled' ? 'danger' : customerStatus?.status === 'completed' ? 'success' : 'informative'}>{customerStatus ? statusLabels[customerStatus.status] : 'Connecting to restaurant…'}</Badge></div>}
+      {order.id && <div className="customer-order-status"><div><span className="overline">Live order status</span><Badge appearance="filled" color={customerStatus?.status === 'cancelled' ? 'danger' : customerStatus?.status === 'completed' || customerStatus?.status === 'payment_received' ? 'success' : 'informative'}>{customerStatus ? statusLabels[customerStatus.status] : 'Connecting to restaurant…'}</Badge></div>{liveStatusCopy && <div><strong>{liveStatusCopy.title}</strong><p>{liveStatusCopy.message}</p></div>}</div>}
     </Card>
 
-    <MessageBar intent="warning"><WarningRegular /><MessageBarBody><strong>This is a customer-prepared request.</strong> The four-digit demo code may not be unique. This app does not take or verify payment; staff must verify remote MoMo before preparing your order.</MessageBarBody></MessageBar>
+    <MessageBar intent="warning"><WarningRegular /><MessageBarBody><strong>Payment is verified by restaurant staff.</strong> A customer-provided MoMo reference is not proof of payment. Staff checks the business transaction history before preparing the order.</MessageBarBody></MessageBar>
     <Card className="payment-note"><div className="section-title"><CheckmarkCircleRegular /><Title3>Payment reminder</Title3></div><Body1>{order.customer.paymentMethod === 'momo' ? `Pay K${order.total} to the business using MoMo, then share your payment reference. Staff must verify remote payments before preparing your order.` : `Please pay K${order.total} at the venue. Staff will confirm your order in person.`}</Body1><Body1>Business WhatsApp: {business.whatsappDisplayNumber}.</Body1></Card>
 
     <div className="handoff-actions"><Button as="a" href={whatsappUrl} target="_blank" rel="noreferrer" appearance="primary" icon={<ChatRegular />}>Open WhatsApp to send order</Button><Button appearance="secondary" icon={<ArrowClockwiseRegular />} onClick={() => window.open(whatsappUrl, '_blank', 'noopener,noreferrer')}>Retry WhatsApp</Button><Button appearance="subtle" onClick={() => { void api.clearPreparedOrder().then(() => navigate('/')); }}>Clear order details</Button></div>

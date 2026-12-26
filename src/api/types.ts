@@ -22,7 +22,7 @@ export interface ApiClient {
   getStaffSession(): Promise<StaffSession | null>;
 }
 
-export type OrderStatus = 'pending' | 'confirmed' | 'preparing' | 'ready' | 'completed' | 'cancelled';
+export type OrderStatus = 'pending' | 'confirmed' | 'payment_received' | 'preparing' | 'ready' | 'completed' | 'cancelled';
 
 export interface StaffSession {
   email: string;

@@ -32,7 +32,7 @@ export interface CustomerDetails {
 export interface PreparedOrder {
   id?: string;
   accessToken?: string;
-  status?: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'completed' | 'cancelled';
+  status?: 'pending' | 'confirmed' | 'payment_received' | 'preparing' | 'ready' | 'completed' | 'cancelled';
   paymentVerified?: boolean;
   code: string;
   customer: CustomerDetails;
