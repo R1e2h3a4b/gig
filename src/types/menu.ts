@@ -30,6 +30,10 @@ export interface CustomerDetails {
 }
 
 export interface PreparedOrder {
+  id?: string;
+  accessToken?: string;
+  status?: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'completed' | 'cancelled';
+  paymentVerified?: boolean;
   code: string;
   customer: CustomerDetails;
   lines: Array<{ item: MenuItem; quantity: number; lineTotal: number }>;

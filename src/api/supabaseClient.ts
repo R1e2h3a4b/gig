@@ -32,7 +32,7 @@ export const supabaseClient: ApiClient = {
     if (result.error) throw new Error(result.error.message);
     const saved = result.data?.[0];
     if (!saved) throw new Error('The shared order service did not return an order number. Please try again.');
-    const prepared = { ...order, id: saved.id, code: saved.order_number };
+    const prepared = { ...order, id: saved.id, accessToken: saved.access_token, code: saved.order_number };
     localStorage.setItem('smart-menu-prepared-order', JSON.stringify(prepared));
     return prepared;
   },
@@ -88,5 +88,14 @@ export const supabaseClient: ApiClient = {
     const role = await supabase.from('staff_users').select('user_id').eq('user_id', result.data.session.user.id).maybeSingle();
     if (role.error || !role.data) return null;
     return { email: result.data.session.user.email ?? '' };
+  },
+  getCustomerOrderStatus: async (orderId, accessToken) => {
+    const result = await client().rpc('get_customer_order_status', {
+      target_order_id: orderId,
+      target_access_token: accessToken,
+    });
+    if (result.error) throw new Error(result.error.message);
+    const row = result.data?.[0];
+    return row ? { status: row.status, paymentVerified: row.payment_verified, orderNumber: row.order_number } : null;
   },
 };

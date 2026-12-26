@@ -34,6 +34,12 @@ export const mockClient: ApiClient = {
   signInStaff: async () => { throw new Error('Staff sign-in requires the configured shared order service.'); },
   signOutStaff: async () => undefined,
   getStaffSession: async () => null,
+  getCustomerOrderStatus: async (orderId) => {
+    const stored = localStorage.getItem(ORDER_KEY);
+    if (!stored) return null;
+    const order = JSON.parse(stored) as PreparedOrder;
+    return order.id === orderId ? { status: 'pending', paymentVerified: false, orderNumber: order.code } : null;
+  },
 };
 
 export { ORDER_KEY };

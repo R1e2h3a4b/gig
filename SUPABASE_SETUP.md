@@ -45,6 +45,7 @@ Push to `main` (or manually run **Deploy to GitHub Pages**). The workflow runs t
 - The database looks up current prices itself, validates quantities/order type/delivery fee/order cap, and saves a snapshot of each line item.
 - Authenticated staff can see recent orders, contact customers, manually verify MoMo against the business account, confirm venue cash collection, and advance order status. The database refuses the `preparing` status until staff verifies payment, and refuses `completed` until the order is `ready`.
 - Customer-supplied transaction references are hints only. Staff must independently check the business's MoMo account/history. No payment processor is connected, and the app cannot confirm money moved.
+- After a customer submits an order, the order slip uses a random access token to display the current staff-controlled status and payment verification; the RPC reveals no customer details and does not require the customer to create an account.
 - Staff credentials are not embedded in the public app. Staff authorization uses the `staff_users` table plus RLS/security-definer RPC checks.
 
 ## Important operational/security notes

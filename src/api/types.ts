@@ -2,9 +2,16 @@ import type { MenuItem, PreparedOrder } from '../types/menu';
 
 export type PreviewDataState = 'data' | 'loading' | 'empty' | 'error';
 
+export interface CustomerOrderStatus {
+  status: OrderStatus;
+  paymentVerified: boolean;
+  orderNumber: string;
+}
+
 export interface ApiClient {
   listMenuItems(): Promise<MenuItem[]>;
   getPreparedOrder(): Promise<PreparedOrder | null>;
+  getCustomerOrderStatus(orderId: string, accessToken: string): Promise<CustomerOrderStatus | null>;
   savePreparedOrder(order: PreparedOrder): Promise<PreparedOrder>;
   clearPreparedOrder(): Promise<void>;
   listOrders(): Promise<StaffOrder[]>;

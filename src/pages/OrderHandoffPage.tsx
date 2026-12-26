@@ -6,10 +6,21 @@ import { api } from '../api';
 import { business } from '../config/business';
 import { EmptyState, ErrorState } from '../components/DataStates';
 import type { PreparedOrder } from '../types/menu';
+import type { CustomerOrderStatus } from '../api/types';
+
+const statusLabels = {
+  pending: 'New — awaiting staff',
+  confirmed: 'Confirmed by staff',
+  preparing: 'Being prepared',
+  ready: 'Ready for collection/delivery',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
+} as const;
 
 export function OrderHandoffPage() {
   const navigate = useNavigate();
   const [order, setOrder] = useState<PreparedOrder | null>(null);
+  const [customerStatus, setCustomerStatus] = useState<CustomerOrderStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -22,12 +33,28 @@ export function OrderHandoffPage() {
   };
   useEffect(() => { void loadOrder(); }, []);
 
+  useEffect(() => {
+    if (!order?.id || !order.accessToken) return;
+    let active = true;
+    const refreshStatus = async () => {
+      try {
+        const status = await api.getCustomerOrderStatus(order.id!, order.accessToken!);
+        if (active) setCustomerStatus(status);
+      } catch {
+        // Keep the locally prepared slip visible if status polling is temporarily unavailable.
+      }
+    };
+    void refreshStatus();
+    const timer = window.setInterval(() => void refreshStatus(), 10_000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [order?.id, order?.accessToken]);
+
   const message = useMemo(() => {
     if (!order) return '';
     const lines = order.lines.map(({ item, quantity, lineTotal }) => `• ${item.name} × ${quantity} — K${lineTotal}`);
     return [
       `Order request for ${business.name}`,
-      `Demo code: ${order.code} (not a unique or verified order number)`,
+      `Order number: ${order.code}`,
       `Customer: ${order.customer.name}`,
       `Phone: ${order.customer.phone}`,
       `Order type: ${order.customer.orderType}`,
@@ -55,7 +82,8 @@ export function OrderHandoffPage() {
       <div className="order-identity-grid"><div><span className="overline">Client-generated demo code</span><strong className="demo-code">{order.code}</strong></div><div><span className="overline">Customer</span><strong>{order.customer.name}</strong><span>{order.customer.phone}</span></div></div>
       <div className="table-scroll"><Table aria-label="Prepared order items"><TableHeader><TableRow><TableHeaderCell>Item</TableHeaderCell><TableHeaderCell>Qty</TableHeaderCell><TableHeaderCell>Amount</TableHeaderCell></TableRow></TableHeader><TableBody>{order.lines.map(({ item, quantity, lineTotal }) => <TableRow key={item.id}><TableCell>{item.name}</TableCell><TableCell>{quantity}</TableCell><TableCell>K{lineTotal}</TableCell></TableRow>)}</TableBody></Table></div>
       <div className="slip-totals"><div><span>Items total</span><strong>K{order.subtotal}</strong></div><div><span>Delivery fee</span><strong>K{order.deliveryFee}</strong></div><Divider /><div className="grand-total"><span>Total</span><strong>K{order.total}</strong></div></div>
-      <div className="order-identity-grid payment-status"><div><span className="overline">Payment method</span><strong>{order.customer.paymentMethod === 'momo' ? 'MoMo · pay the business' : 'Cash at venue'}</strong></div><div><span className="overline">Payment status</span><Badge color="warning" icon={<WarningRegular />}>Awaiting staff verification</Badge></div></div>
+      <div className="order-identity-grid payment-status"><div><span className="overline">Payment method</span><strong>{order.customer.paymentMethod === 'momo' ? 'MoMo · pay the business' : 'Cash at venue'}</strong></div><div><span className="overline">Payment status</span><Badge color={customerStatus?.paymentVerified ? 'success' : 'warning'} icon={customerStatus?.paymentVerified ? <CheckmarkCircleRegular /> : <WarningRegular />}>{customerStatus?.paymentVerified ? 'Verified by staff' : 'Awaiting staff verification'}</Badge></div></div>
+      {order.id && <div className="customer-order-status"><span className="overline">Live order status</span><Badge appearance="filled" color={customerStatus?.status === 'cancelled' ? 'danger' : customerStatus?.status === 'completed' ? 'success' : 'informative'}>{customerStatus ? statusLabels[customerStatus.status] : 'Connecting to restaurant…'}</Badge></div>}
     </Card>
 
     <MessageBar intent="warning"><WarningRegular /><MessageBarBody><strong>This is a customer-prepared request.</strong> The four-digit demo code may not be unique. This app does not take or verify payment; staff must verify remote MoMo before preparing your order.</MessageBarBody></MessageBar>

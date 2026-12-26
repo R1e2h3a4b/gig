@@ -23,5 +23,6 @@ export const api: ApiClient = {
 	signInStaff: async (email, password) => (await getClient()).signInStaff(email, password),
 	signOutStaff: async () => (await getClient()).signOutStaff(),
 	getStaffSession: async () => (await getClient()).getStaffSession(),
+	getCustomerOrderStatus: async (orderId, accessToken) => (await getClient()).getCustomerOrderStatus(orderId, accessToken),
 };
 export type { ApiClient } from './types';
