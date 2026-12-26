@@ -52,7 +52,7 @@ function ShellContent() {
         <main className="page-content"><Outlet /></main>
         <footer className="site-footer">
           <span>{business.name} · Made with care in Lusaka</span>
-          <span>Menu prices in ZMW · Public ordering, no sign-in</span>
+          <span>Menu prices in ZMW · Public ordering, no sign-in · <Link to="/staff">Staff sign-in</Link></span>
         </footer>
       </div>
       <StateSwitcher />

@@ -4,6 +4,7 @@ import { ArrowRightRegular, CartRegular, PersonRegular, ShieldCheckmarkRegular }
 import { useNavigate } from 'react-router-dom';
 import { business } from '../config/business';
 import { api } from '../api';
+import { isBackendConfigured } from '../api/supabaseConfig';
 import { CartSummary } from '../components/CartSummary';
 import { EmptyState, ErrorState, LoadingCards } from '../components/DataStates';
 import { useCart } from '../features/cart/CartProvider';
@@ -11,7 +12,7 @@ import { useMenu } from '../features/menu/useMenu';
 import { calculateTotal, createPreparedOrder, currentMenuSubtotal, eligiblePayments, unavailableCartItemIds, validateOrder } from '../features/order/policy';
 import type { CustomerDetails, OrderType, PaymentMethod } from '../types/menu';
 
-const initialDetails: CustomerDetails = { name: '', phone: '', orderType: 'delivery', paymentMethod: 'momo', address: '' };
+const initialDetails: CustomerDetails = { name: '', phone: '', orderType: 'delivery', paymentMethod: 'momo', paymentReference: '', address: '' };
 
 export function OrderPage() {
   const navigate = useNavigate();
@@ -23,6 +24,7 @@ export function OrderPage() {
   const unavailableItemIds = unavailableCartItemIds(lines, items);
   const subtotal = currentMenuSubtotal(lines, items);
   const total = calculateTotal(subtotal, details.orderType);
+  const orderServiceAvailable = import.meta.env.DEV || isBackendConfigured;
   const paymentOptions = useMemo(() => eligiblePayments(details.orderType), [details.orderType]);
   const set = <K extends keyof CustomerDetails>(key: K, value: CustomerDetails[K]) => setDetails((current) => ({ ...current, [key]: value }));
 
@@ -70,10 +72,11 @@ export function OrderPage() {
                 {paymentOptions.map((option) => <Radio key={option} value={option} label={option === 'momo' ? 'Mobile Money (MoMo)' : 'Cash at venue'} />)}
               </RadioGroup>
             </Field>
+            {details.paymentMethod === 'momo' && <Field label="MoMo transaction reference (optional)" hint="Enter the reference only after paying. Staff will independently verify it against the business account."><Input autoComplete="off" value={details.paymentReference} onChange={(_, data) => set('paymentReference', data.value.slice(0, 80))} /></Field>}
             {details.orderType === 'delivery' && <Field label="Delivery address in Lusaka" required><Textarea rows={3} autoComplete="street-address" placeholder="Building, street and area in Lusaka" value={details.address} onChange={(_, data) => set('address', data.value)} /></Field>}
             {formError && <MessageBar intent="error"><MessageBarBody>{formError}</MessageBarBody></MessageBar>}
-            <MessageBar intent="info"><ShieldCheckmarkRegular /><MessageBarBody><strong>Before we prepare your order</strong><br />Remote MoMo payments are not verified online. Staff will confirm payment before preparing your order. Orders are capped at K500.</MessageBarBody></MessageBar>
-            <Button appearance="primary" type="submit" icon={<ArrowRightRegular />} disabled={loading || submitting || error !== null || lines.length === 0 || unavailableItemIds.length > 0}>{submitting ? 'Preparing your order…' : 'Prepare WhatsApp order'}</Button>
+            {orderServiceAvailable ? <MessageBar intent="info"><ShieldCheckmarkRegular /><MessageBarBody><strong>Before we prepare your order</strong><br />Remote MoMo payments are not verified online. Staff will confirm payment before preparing your order. Orders are capped at K500.</MessageBarBody></MessageBar> : <MessageBar intent="warning"><MessageBarBody>Online ordering is not available yet because the shared order service has not been configured. <a href={`https://wa.me/${business.whatsappNumber}`} target="_blank" rel="noreferrer">Contact the restaurant on WhatsApp</a>.</MessageBarBody></MessageBar>}
+            <Button appearance="primary" type="submit" icon={<ArrowRightRegular />} disabled={!orderServiceAvailable || loading || submitting || error !== null || lines.length === 0 || unavailableItemIds.length > 0}>{submitting ? 'Preparing your order…' : 'Prepare WhatsApp order'}</Button>
           </form>
         </Card>
       </section>

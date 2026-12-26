@@ -138,11 +138,32 @@ a { color: inherit; }
 .state-switcher { position: fixed; z-index: 1000; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 4px; padding: 6px 8px; color: #242B25; background: white; border: 1px solid #d5dbd5; border-radius: 12px; box-shadow: 0 8px 24px rgb(0 0 0 / 16%); }
 .state-switcher > span { padding: 0 6px; font-size: 11px; color: #68736A; font-weight: 700; }
 .site-footer { display: flex; justify-content: space-between; gap: 14px; padding: 18px max(26px, calc((100% - 1108px) / 2)); border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; background: var(--surface); }
+.site-footer a { color: var(--brand-text); }
+.staff-login-wrap { width: min(520px, 100%); margin: 30px auto; }
+.staff-login { gap: 12px; }
+.staff-loading { min-height: 40vh; display: grid; place-items: center; }
+.staff-toolbar { display: flex; gap: 10px; flex-wrap: wrap; }
+.staff-order-list { display: grid; gap: 16px; }
+.staff-order-card { display: grid; gap: 16px; padding: 20px; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-sm); }
+.staff-order-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.staff-order-head > div { display: grid; gap: 3px; }
+.staff-order-head .fui-Body1 { color: var(--muted); font-size: 12px; }
+.staff-order-customer { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 12px 0; border-block: 1px solid var(--border); }
+.staff-order-customer a { color: var(--brand-text); }
+.staff-order-lines { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.staff-order-lines li { display: flex; justify-content: space-between; gap: 16px; }
+.staff-order-total { width: min(100%, 360px); margin-left: auto; display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; }
+.staff-order-total strong { color: var(--brand-text); }
+.staff-payment { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px; border-radius: 12px; background: color-mix(in srgb, var(--brand-primary) 7%, var(--surface)); }
+.staff-payment > div { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.staff-order-actions { display: flex; align-items: end; gap: 14px; }
+.staff-order-actions .fui-Field { width: min(250px, 100%); }
 @media (max-width: 780px) {
   .page-content { padding: 24px 18px 42px; }
   .order-layout { grid-template-columns: 1fr; }
   .hero-card { min-height: 280px; }
   .site-footer { flex-direction: column; padding-inline: 18px; }
+  .staff-payment { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 520px) {
   .header-toolbar { padding-inline: 13px; }

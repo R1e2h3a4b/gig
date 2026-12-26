@@ -21,11 +21,19 @@ export const mockClient: ApiClient = {
     return applyPreviewState(order, null);
   },
   savePreparedOrder: async (order) => {
+    if (!import.meta.env.DEV) throw new Error('Online ordering is temporarily unavailable because the shared order service has not been configured. Please contact the restaurant directly.');
     localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+    return order;
   },
   clearPreparedOrder: async () => {
     localStorage.removeItem(ORDER_KEY);
   },
+  listOrders: async () => { throw new Error('The shared staff dashboard requires the configured shared order service.'); },
+  updateOrderStatus: async () => { throw new Error('The shared staff dashboard requires the configured shared order service.'); },
+  verifyOrderPayment: async () => { throw new Error('Payment verification requires the configured shared order service.'); },
+  signInStaff: async () => { throw new Error('Staff sign-in requires the configured shared order service.'); },
+  signOutStaff: async () => undefined,
+  getStaffSession: async () => null,
 };
 
 export { ORDER_KEY };

@@ -25,6 +25,7 @@ export interface CustomerDetails {
   phone: string;
   orderType: OrderType;
   paymentMethod: PaymentMethod;
+  paymentReference: string;
   address: string;
 }
 

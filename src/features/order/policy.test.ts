@@ -3,7 +3,7 @@ import { calculateTotal, createPreparedOrder, currentMenuSubtotal, eligiblePayme
 import type { CartLine, CustomerDetails, MenuItem } from '../../types/menu';
 
 const validCustomer: CustomerDetails = {
-  name: 'Mwaka Phiri', phone: '+260 97 000 0000', orderType: 'delivery', paymentMethod: 'momo', address: 'Plot 12, Kabulonga Road, Kabulonga',
+  name: 'Mwaka Phiri', phone: '+260 97 000 0000', orderType: 'delivery', paymentMethod: 'momo', paymentReference: '', address: 'Plot 12, Kabulonga Road, Kabulonga',
 };
 
 describe('order policy', () => {

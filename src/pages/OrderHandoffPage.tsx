@@ -33,6 +33,7 @@ export function OrderHandoffPage() {
       `Order type: ${order.customer.orderType}`,
       ...(order.customer.orderType === 'delivery' ? [`Delivery address: ${order.customer.address}`] : []),
       `Payment: ${order.customer.paymentMethod === 'momo' ? 'MoMo — pay the business directly' : 'Cash at venue'}`,
+      ...(order.customer.paymentReference.trim() ? [`Customer-provided MoMo reference (not yet verified): ${order.customer.paymentReference.trim()}`] : []),
       ...lines,
       `Items total: K${order.subtotal}`,
       `Delivery fee: K${order.deliveryFee}`,
