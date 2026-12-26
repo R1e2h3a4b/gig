@@ -23,6 +23,9 @@ export const mockClient: ApiClient = {
   savePreparedOrder: async (order) => {
     localStorage.setItem(ORDER_KEY, JSON.stringify(order));
   },
+  clearPreparedOrder: async () => {
+    localStorage.removeItem(ORDER_KEY);
+  },
 };
 
 export { ORDER_KEY };

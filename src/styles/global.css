@@ -4,6 +4,7 @@
   font-family: Inter, 'Segoe UI Variable', system-ui, sans-serif;
   color-scheme: light;
   --brand-primary: #176B45;
+  --brand-text: #176B45;
   --brand-accent: #C9853B;
   --page-bg: #FBF8F1;
   --surface: #fff;
@@ -25,6 +26,7 @@
   --surface: #222D25;
   --text: #F4F4EF;
   --muted: #B5C0B6;
+  --brand-text: #89D2A7;
   --border: #3A493E;
   --shadow-sm: 0 2px 8px rgb(0 0 0 / 18%);
   --shadow-md: 0 8px 22px rgb(0 0 0 / 24%);
@@ -46,7 +48,7 @@ a { color: inherit; }
 .brand-mark { width: 40px; height: 40px; display: grid; place-items: center; color: white; background: var(--brand-primary); border-radius: 12px; font-size: 22px; box-shadow: 0 5px 12px rgb(23 107 69 / 22%); }
 .header-actions { display: flex; align-items: center; gap: 10px; }
 .header-cart { color: var(--text); }
-.cart-count { min-width: 22px; height: 22px; display: inline-grid; place-items: center; margin-left: 4px; background: color-mix(in srgb, var(--brand-primary) 12%, transparent); color: var(--brand-primary); border-radius: 999px; font-size: 12px; font-weight: 700; }
+.cart-count { min-width: 22px; height: 22px; display: inline-grid; place-items: center; margin-left: 4px; background: color-mix(in srgb, var(--brand-primary) 12%, transparent); color: var(--brand-text); border-radius: 999px; font-size: 12px; font-weight: 700; }
 .site-nav { padding: 0 max(20px, calc((100% - 1150px) / 2)); background: var(--page-bg); border-bottom: 1px solid var(--border); overflow-x: auto; }
 .site-nav [role='tablist'] { min-width: max-content; }
 .page-content { width: min(1160px, 100%); margin: 0 auto; padding: 34px 26px 56px; flex: 1; }
@@ -102,7 +104,7 @@ a { color: inherit; }
 .totals-card > div, .slip-totals > div { display: flex; justify-content: space-between; gap: 18px; }
 .totals-card > div span, .slip-totals > div span { color: var(--muted); }
 .totals-card .grand-total, .slip-totals .grand-total { font-size: 20px; }
-.totals-card .grand-total strong, .slip-totals .grand-total strong { color: var(--brand-primary); }
+.totals-card .grand-total strong, .slip-totals .grand-total strong { color: var(--brand-text); }
 .totals-card p { margin: 0; color: var(--muted); font-size: 12px; text-align: right; }
 .form-card { display: flex; flex-direction: column; gap: 18px; }
 .order-form { display: flex; flex-direction: column; gap: 16px; }
@@ -122,7 +124,7 @@ a { color: inherit; }
 .order-identity-grid > div { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
 .order-identity-grid > div > span:last-child { color: var(--muted); }
 .overline { color: var(--muted); text-transform: uppercase; letter-spacing: .1em; font-size: 10px; font-weight: 700; }
-.demo-code { color: var(--brand-primary); font-size: 36px; letter-spacing: .06em; line-height: 1.1; }
+.demo-code { color: var(--brand-text); font-size: 36px; letter-spacing: .06em; line-height: 1.1; }
 .table-scroll { overflow-x: auto; }
 .slip-card [role='table'] { min-width: 490px; }
 .slip-totals { width: min(100%, 320px); margin-left: auto; display: flex; flex-direction: column; gap: 9px; }

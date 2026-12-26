@@ -1,6 +1,14 @@
 import { business } from '../../config/business';
 import type { CartLine, CustomerDetails, MenuItem, OrderType, PaymentMethod, PreparedOrder } from '../../types/menu';
 
+export function unavailableCartItemIds(lines: CartLine[], menu: MenuItem[]): string[] {
+  return lines.filter((line) => !menu.some((item) => item.id === line.itemId)).map((line) => line.itemId);
+}
+
+export function currentMenuSubtotal(lines: CartLine[], menu: MenuItem[]): number {
+  return lines.reduce((sum, line) => sum + (menu.find((item) => item.id === line.itemId)?.price ?? 0) * line.quantity, 0);
+}
+
 export function eligiblePayments(orderType: OrderType): PaymentMethod[] {
   return orderType === 'eat-in' ? ['momo', 'venue-cash'] : ['momo'];
 }

@@ -33,7 +33,7 @@ function ShellContent() {
               <span><strong>{business.name}</strong><small>{business.tagline}</small></span>
             </Link>
             <div className="header-actions">
-              <Button as="a" href="/order" appearance="subtle" icon={<CartRegular />} className="header-cart">
+              <Button onClick={() => navigate('/order')} appearance="subtle" icon={<CartRegular />} className="header-cart">
                 Your order <span className="cart-count">{count}</span>
               </Button>
               <Tooltip content={`Switch to ${mode === 'light' ? 'dark' : 'light'} theme`} relationship="label">

@@ -8,18 +8,20 @@ import { CartSummary } from '../components/CartSummary';
 import { EmptyState, ErrorState, LoadingCards } from '../components/DataStates';
 import { useCart } from '../features/cart/CartProvider';
 import { useMenu } from '../features/menu/useMenu';
-import { calculateTotal, createPreparedOrder, eligiblePayments, validateOrder } from '../features/order/policy';
+import { calculateTotal, createPreparedOrder, currentMenuSubtotal, eligiblePayments, unavailableCartItemIds, validateOrder } from '../features/order/policy';
 import type { CustomerDetails, OrderType, PaymentMethod } from '../types/menu';
 
-const initialDetails: CustomerDetails = { name: 'Mwaka Phiri', phone: '+260 97 000 0000', orderType: 'delivery', paymentMethod: 'momo', address: 'Plot 12, Kabulonga Road, Kabulonga' };
+const initialDetails: CustomerDetails = { name: '', phone: '', orderType: 'delivery', paymentMethod: 'momo', address: '' };
 
 export function OrderPage() {
   const navigate = useNavigate();
-  const { lines, subtotal, updateQuantity } = useCart();
+  const { lines, updateQuantity } = useCart();
   const { items, loading, error, reload } = useMenu();
   const [details, setDetails] = useState<CustomerDetails>(initialDetails);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const unavailableItemIds = unavailableCartItemIds(lines, items);
+  const subtotal = currentMenuSubtotal(lines, items);
   const total = calculateTotal(subtotal, details.orderType);
   const paymentOptions = useMemo(() => eligiblePayments(details.orderType), [details.orderType]);
   const set = <K extends keyof CustomerDetails>(key: K, value: CustomerDetails[K]) => setDetails((current) => ({ ...current, [key]: value }));
@@ -31,6 +33,7 @@ export function OrderPage() {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const validation = validateOrder(details, subtotal);
+    if (unavailableItemIds.length > 0) { setFormError('Remove unavailable items from your basket before preparing the order.'); return; }
     if (validation) { setFormError(validation); return; }
     setSubmitting(true);
     setFormError(null);
@@ -51,6 +54,7 @@ export function OrderPage() {
       <section className="section-stack" aria-labelledby="basket-title">
         <div className="section-heading"><div className="section-title"><CartRegular /><div><Title3 id="basket-title">In your basket</Title3> <Badge appearance="tint">{lines.reduce((count, line) => count + line.quantity, 0)} items</Badge></div></div><Button appearance="subtle" onClick={() => navigate('/')}>Add more</Button></div>
         {loading ? <LoadingCards /> : error ? <ErrorState message={error} retry={() => void reload()} /> : lines.length === 0 ? <EmptyState title="Your basket is waiting" body="Browse the menu and add a favourite to get started." action={<Button onClick={() => navigate('/')} appearance="primary">Browse the menu</Button>} /> : <CartSummary lines={lines} menu={items} updateQuantity={updateQuantity} />}
+        {!loading && !error && unavailableItemIds.length > 0 && <MessageBar intent="warning"><MessageBarBody>Some items in your saved basket are no longer on the menu. Remove them before continuing. <Button appearance="subtle" onClick={() => unavailableItemIds.forEach((itemId) => updateQuantity(itemId, 0))}>Remove unavailable items</Button></MessageBarBody></MessageBar>}
         <Card className="totals-card"><div><span>Subtotal</span><strong>K{subtotal}</strong></div><div><span>Delivery fee</span><strong>K{details.orderType === 'delivery' ? business.deliveryFee : 0}</strong></div><Divider /><div className="grand-total"><span>Total</span><strong>K{total}</strong></div><p>Maximum order K{business.maximumOrderTotal}</p></Card>
       </section>
 
@@ -69,11 +73,11 @@ export function OrderPage() {
             {details.orderType === 'delivery' && <Field label="Delivery address in Lusaka" required><Textarea rows={3} autoComplete="street-address" placeholder="Building, street and area in Lusaka" value={details.address} onChange={(_, data) => set('address', data.value)} /></Field>}
             {formError && <MessageBar intent="error"><MessageBarBody>{formError}</MessageBarBody></MessageBar>}
             <MessageBar intent="info"><ShieldCheckmarkRegular /><MessageBarBody><strong>Before we prepare your order</strong><br />Remote MoMo payments are not verified online. Staff will confirm payment before preparing your order. Orders are capped at K500.</MessageBarBody></MessageBar>
-            <Button appearance="primary" type="submit" icon={<ArrowRightRegular />} disabled={loading || submitting || error !== null || lines.length === 0}>{submitting ? 'Preparing your order…' : 'Prepare WhatsApp order'}</Button>
+            <Button appearance="primary" type="submit" icon={<ArrowRightRegular />} disabled={loading || submitting || error !== null || lines.length === 0 || unavailableItemIds.length > 0}>{submitting ? 'Preparing your order…' : 'Prepare WhatsApp order'}</Button>
           </form>
         </Card>
       </section>
     </div>
-    <p className="fine-print">No payment is taken or verified here. {paymentOptions.includes('venue-cash') ? 'Venue cash is only available for eat-in orders.' : 'Remote orders use MoMo only.'}</p>
+    <p className="fine-print">No payment is taken or verified here. Your prepared order is stored in this browser; on a shared device, clear the order details after use. {paymentOptions.includes('venue-cash') ? 'Venue cash is only available for eat-in orders.' : 'Remote orders use MoMo only.'}</p>
   </div>;
 }
