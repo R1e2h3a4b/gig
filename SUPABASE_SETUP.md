@@ -5,20 +5,22 @@ The public site remains a static GitHub Pages app. Supabase supplies managed Pos
 ## 1. Create the free backend
 
 1. Create a Supabase project at [supabase.com/dashboard](https://supabase.com/dashboard) and save the database password somewhere private.
-2. Open **SQL Editor → New query**. Copy and run the complete migration in [supabase/migrations/202612260001_shared_orders.sql](supabase/migrations/202612260001_shared_orders.sql).
+2. Open **SQL Editor → New query**. For a fresh project, run every SQL migration in `supabase/migrations/` in filename order. For an existing project, run only migrations that have not already been applied. Do not rerun earlier files or skip unapplied files; later files update earlier functions and policies.
 3. In **Project Settings → API**, copy the **Project URL** and the **publishable/anon key**. Do not copy a secret/service-role key.
 4. In **Authentication → Providers / URL Configuration**, keep customer sign-up disabled. Staff accounts should be invited/created only by the restaurant owner.
-5. Create the first staff login in **Authentication → Users → Add user**. Then, in SQL Editor, grant that account staff access (replace the email):
+5. Create the first staff login in **Authentication → Users → Add user**. This is the one-time Super Admin bootstrap. In SQL Editor, grant that account staff access and set its role to `super_admin` (replace the email):
 
    ```sql
-   insert into public.staff_users (user_id, display_name)
-   select id, 'Restaurant staff'
+   insert into public.staff_users (user_id, display_name, role)
+   select id, 'Restaurant owner', 'super_admin'
    from auth.users
-   where lower(email) = lower('staff@example.com')
-   on conflict (user_id) do nothing;
+   where lower(email) = lower('owner@example.com')
+   on conflict (user_id) do update set role = 'super_admin';
    ```
 
-   Only an administrator with database access should add rows to `staff_users`. Add another auth user and repeat this step for every staff member who needs access.
+   This is the only initial database bootstrap. After the owner can sign in as Super Admin, create staff, change roles, block/unblock and reset accounts in the dashboard. Do not repeat this SQL for routine account management.
+
+   Super Admins can create inactive product drafts, but an Admin must assign a positive price before a product can be made available. This preserves the price-approval boundary while allowing the owner to manage the catalog.
 
 ## 2. Configure local development
 

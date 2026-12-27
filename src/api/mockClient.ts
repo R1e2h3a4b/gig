@@ -30,6 +30,7 @@ export const mockClient: ApiClient = {
   },
   listOrders: async () => { throw new Error('The shared staff dashboard requires the configured shared order service.'); },
   updateOrderStatus: async () => { throw new Error('The shared staff dashboard requires the configured shared order service.'); },
+  cancelOrder: async () => { throw new Error('Order cancellation requires the configured shared order service.'); },
   verifyOrderPayment: async () => { throw new Error('Payment verification requires the configured shared order service.'); },
   signInStaff: async () => { throw new Error('Staff sign-in requires the configured shared order service.'); },
   signOutStaff: async () => undefined,
@@ -40,6 +41,23 @@ export const mockClient: ApiClient = {
     const order = JSON.parse(stored) as PreparedOrder;
     return order.id === orderId ? { status: 'pending', paymentVerified: false, orderNumber: order.code } : null;
   },
+  listAdminMenuItems: async () => [],
+  upsertMenuItem: async () => { throw new Error('Admin product management requires the configured shared order service.'); },
+  deleteMenuItem: async () => { throw new Error('Admin product management requires the configured shared order service.'); },
+  setMenuItemAvailability: async () => { throw new Error('Admin product management requires the configured shared order service.'); },
+  listCategories: async () => [],
+  upsertCategory: async () => { throw new Error('Category management requires the configured shared order service.'); },
+  deleteCategory: async () => { throw new Error('Category management requires the configured shared order service.'); },
+  getRestaurantProfile: async () => ({ name: 'Restaurant', momoNumber: '', openingHours: '', paidUntil: null, isActive: true }),
+  updateRestaurantProfile: async () => { throw new Error('Restaurant settings require the configured shared order service.'); },
+  getReports: async (range) => ({ range, orders: 0, revenue: 0, pending: 0, completed: 0, cancelled: 0 }),
+  listAuditLog: async () => [],
+  exportAuditLog: async () => [],
+  exportAllData: async () => ({}),
+  hardDeleteOrder: async () => { throw new Error('Hard deletion requires the configured shared order service.'); },
+  deleteCompletedOrdersBefore: async () => 0,
+  listStaffAccounts: async () => [],
+  manageStaffAccount: async () => ({ ok: false }),
 };
 
 export { ORDER_KEY };
