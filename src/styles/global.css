@@ -221,6 +221,31 @@ img, svg { max-width: 100%; }
   .hero-card { min-height: 280px; }
   .site-footer { flex-direction: column; padding-inline: 18px; }
   .staff-payment { align-items: flex-start; flex-direction: column; }
+  .page-stack,
+  .section-stack { gap: 18px; }
+  .page-intro { width: 100%; }
+  .page-intro .fui-Title1,
+  .page-intro .fui-Subtitle1 { line-height: 1.12; }
+  .category-tabs { width: 100%; }
+  .category-tabs [role='tablist'] { width: 100%; }
+  .category-tabs [role='tab'] { min-height: 44px; flex: 1 1 auto; }
+  .section-heading { width: 100%; }
+  .menu-card [data-slot='footer'] { width: 100%; }
+  .menu-card [data-slot='footer'] .fui-Button { width: 100%; }
+  .policy-card { width: 100%; }
+  .staff-login-wrap { margin: 0 auto; }
+  .staff-login { width: 100%; }
+  .staff-toolbar { width: 100%; }
+  .staff-toolbar > .fui-Button { min-height: 44px; }
+  .staff-order-list { width: 100%; }
+  .staff-order-lines { width: 100%; }
+  .staff-order-total { width: 100%; }
+  .admin-tools { width: 100%; }
+  .admin-subcard { width: 100%; }
+  .audit-toolbar { width: 100%; }
+  .audit-toolbar > .fui-Button { width: 100%; }
+  .fine-print { line-height: 1.5; }
+  .not-found-card { width: 100%; margin: 24px auto; }
 }
 
 @media (max-width: 520px) {
@@ -311,6 +336,51 @@ img, svg { max-width: 100%; }
   .state-switcher { right: max(6px, env(safe-area-inset-right)); bottom: max(6px, env(safe-area-inset-bottom)); gap: 0; padding: 4px; }
   .state-switcher > span { display: none; }
   .state-switcher button { min-width: 0; padding-inline: 6px; font-size: 10px; }
+  .brand-lockup small { max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-cart { max-width: 118px; overflow: hidden; }
+  .header-actions .cart-count { margin-left: 2px; }
+  .site-nav [role='tablist'] { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .site-nav [role='tab'] { min-width: 0; width: 100%; justify-content: center; padding-inline: 6px; }
+  .page-content { overflow-x: hidden; }
+  .page-intro { gap: 8px; }
+  .page-intro .fui-Title1 { font-size: 30px; }
+  .section-heading { gap: 8px; }
+  .section-title { width: 100%; }
+  .section-title > div { min-width: 0; }
+  .category-tabs { overflow-x: hidden; }
+  .category-tabs [role='tab'] { padding-inline: 8px; }
+  .menu-card-badges { flex-wrap: wrap; }
+  .menu-card-meta { justify-content: space-between; }
+  .menu-card-meta strong { font-size: 18px; }
+  .policy-card { grid-template-columns: 28px minmax(0, 1fr); padding: 14px; }
+  .policy-card .fui-MessageBarBody { line-height: 1.5; }
+  .empty-card { min-height: 220px; padding: 22px 16px; }
+  .error-banner { align-items: flex-start; flex-direction: column; }
+  .error-banner > .fui-Button { width: 100%; }
+  .staff-toolbar > .fui-Button { width: 100%; }
+  .staff-login { padding: 16px; }
+  .staff-login .order-form { gap: 14px; }
+  .staff-order-head { width: 100%; }
+  .staff-order-customer { width: 100%; gap: 6px; }
+  .staff-order-customer > * { max-width: 100%; }
+  .staff-order-lines li { width: 100%; gap: 8px; }
+  .staff-order-lines li > span { min-width: 0; }
+  .staff-order-lines li > strong { white-space: nowrap; }
+  .staff-payment { width: 100%; }
+  .staff-payment > div { width: 100%; }
+  .staff-order-actions .fui-Field { width: 100%; }
+  .staff-order-actions select { width: 100%; }
+  .admin-tools-head [role='tablist'] { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-tools-head [role='tab'] { min-width: 0; width: 100%; }
+  .admin-section-head { width: 100%; }
+  .admin-section-head > .fui-Button { width: 100%; }
+  .admin-actions > .fui-Button { width: 100%; }
+  .simple-list { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .simple-list li { min-width: 0; }
+  .simple-list .fui-Button { width: 100%; }
+  .report-card { width: 100%; }
+  .fine-print { font-size: 11px; }
+  .site-footer { width: 100%; line-height: 1.5; }
 }
 
 @media (max-width: 360px) {
@@ -319,11 +389,17 @@ img, svg { max-width: 100%; }
   .brand-lockup strong { font-size: 12px; }
   .brand-lockup small { display: none; }
   .header-actions { width: 100%; justify-content: flex-end; }
+  .header-actions { align-items: center; }
+  .header-cart { max-width: 108px; padding-inline: 6px; }
+  .site-nav [role='tab'] { font-size: 12px; }
+  .page-intro .fui-Title1 { font-size: 28px; }
   .policy-card { grid-template-columns: minmax(0, 1fr); }
   .policy-card > svg { display: none; }
   .cart-line { grid-template-columns: 56px minmax(0, 1fr) auto; }
   .cart-line > img { width: 56px; height: 56px; }
   .cart-line-price { font-size: 14px; }
+  .category-tabs [role='tab'] { font-size: 12px; }
+  .admin-tools-head [role='tablist'] { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media print {
